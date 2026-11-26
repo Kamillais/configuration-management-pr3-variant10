@@ -12,7 +12,18 @@ REGISTER_COUNT = 64
 LOAD = 239
 READ = 33
 WRITE = 99
+BITREVERSE = 161
+WORD_BITS = 32
 
+def bitreverse(value):
+    """Reverse bits of a 32-bit integer."""
+    result = 0
+
+    for _ in range(WORD_BITS):
+        result = (result << 1) | (value & 1)
+        value >>= 1
+
+    return result
 
 def decode(binary):
     """Decode machine instruction."""
@@ -40,7 +51,7 @@ class VirtualMachine:
         self.memory = {}
 
     def execute(self, instruction):
-        """Execute a memory instruction."""
+        """Execute a virtual machine instruction."""
         opcode = instruction["A"]
         b = instruction["B"]
         c = instruction["C"]
@@ -51,6 +62,11 @@ class VirtualMachine:
             self.registers[c] = self.memory.get(b, 0)
         elif opcode == WRITE:
             self.memory[self.registers[b]] = self.registers[c]
+        elif opcode == BITREVERSE:
+            d = instruction["D"]
+            address = self.registers[d] + c
+            value = self.memory.get(b, 0)
+            self.memory[address] = bitreverse(value)
         else:
             raise ValueError("Unsupported operation")
 
